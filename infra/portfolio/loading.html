@@ -1,0 +1,275 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f7f7f5" />
+    <title>Bora | Demonstração de entregas em São Paulo</title>
+    <script defer src="/partida/loading.js"></script>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        --line: #e6e4df;
+        --muted: #626269;
+        margin: 0 auto;
+        padding-inline: clamp(16px, 4vw, 64px);
+        max-width: 1400px;
+        background: #f7f7f5;
+        color: #18181b;
+        font:
+          15px/1.6 system-ui,
+          sans-serif;
+      }
+      header,
+      figcaption,
+      footer,
+      .brand,
+      .location,
+      .repo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      header,
+      figcaption,
+      footer {
+        justify-content: space-between;
+        flex-wrap: wrap;
+      }
+      header {
+        min-height: 88px;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+      }
+      .brand {
+        font-size: 30px;
+        font-weight: 800;
+        letter-spacing: -1.8px;
+        text-decoration: none;
+      }
+      .brand span {
+        margin-left: -7px;
+        color: #9b7300;
+      }
+      .repo,
+      button {
+        border: 1px solid #d6d5cf;
+        border-radius: 8px;
+        background: white;
+        color: inherit;
+        padding: 10px 14px;
+        font:
+          600 13px/1.5 system-ui,
+          sans-serif;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      .repo:hover,
+      button:hover {
+        border-color: currentColor;
+      }
+      :focus-visible {
+        outline: 3px solid #795800;
+        outline-offset: 4px;
+      }
+      main {
+        display: grid;
+        grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: #fff;
+      }
+      section {
+        align-self: center;
+        padding: clamp(24px, 4vw, 56px);
+      }
+      p,
+      footer {
+        color: var(--muted);
+        margin: 0;
+      }
+      .location {
+        font-size: 13px;
+      }
+      h1 {
+        max-width: 12ch;
+        font-size: clamp(38px, 4.3vw, 60px);
+        font-weight: 650;
+        line-height: 1.05;
+        letter-spacing: -0.055em;
+        margin: 24px 0;
+      }
+      .status {
+        margin-top: 32px;
+        padding-top: 24px;
+        border-top: 1px solid var(--line);
+        font-size: 14px;
+      }
+      strong {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      strong::before {
+        content: '';
+        width: 10px;
+        height: 10px;
+        flex-shrink: 0;
+        background: #ffc21a;
+        border-radius: 50%;
+      }
+      .error strong::before {
+        background: #b42318;
+      }
+      #retry {
+        background: #ffc21a;
+        border-color: transparent;
+        margin-top: 16px;
+      }
+      #retry[aria-disabled='true'] {
+        background: #f0f0ed;
+        cursor: wait;
+      }
+      .notice {
+        margin-top: 14px;
+        font-size: 12px;
+      }
+      figure {
+        margin: 0;
+        padding: clamp(16px, 2.3vw, 32px);
+        background: #f0f0ed;
+        border-radius: 0 12px 12px 0;
+        display: grid;
+        align-content: center;
+        gap: 14px;
+      }
+      figcaption {
+        font-size: 13px;
+        font-weight: 600;
+      }
+      #motion {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+      picture {
+        background: white;
+        padding: 8px;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      img {
+        width: 100%;
+        aspect-ratio: 960 / 792;
+        object-fit: contain;
+        display: block;
+      }
+      footer {
+        padding-block: 22px;
+        font-size: 12px;
+        gap: 12px 24px;
+      }
+      @media (max-width: 780px) {
+        header {
+          min-height: 76px;
+        }
+        main {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        figure {
+          border-radius: 0 0 12px 12px;
+        }
+        h1 {
+          margin: 16px 0;
+        }
+        .status {
+          margin-top: 20px;
+          padding-top: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <a class="brand" href="/" aria-label="Bora, início">
+        <svg width="30" height="30" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+          <path
+            d="M5 25V7h10a7 7 0 0 1 0 14H9m6-7h12m-5-5 5 5-5 5"
+            stroke="currentColor"
+            stroke-width="3"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+        bora<span>.</span>
+      </a>
+      <a
+        class="repo"
+        href="https://github.com/coder-gaia/BORA"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Código no GitHub, abre em nova aba"
+        >Código no GitHub <span aria-hidden="true">↗</span></a
+      >
+    </header>
+    <main>
+      <section>
+        <p class="location">
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            aria-hidden="true"
+          >
+            <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z" />
+            <circle cx="12" cy="10" r="2.5" />
+          </svg>
+          São Paulo, em movimento
+        </p>
+        <h1>Cada entrega começa com um bora.</h1>
+        <p>
+          Quem chega primeiro à loja? O Bora compara o tempo das rotas e acompanha cada pedido da
+          coleta até a entrega.
+        </p>
+        <div class="status" role="status" aria-atomic="true">
+          <strong>Preparando a demonstração</strong>
+          <p id="detail">A página abrirá automaticamente quando a simulação estiver pronta.</p>
+        </div>
+        <button id="retry" type="button" hidden>Tentar novamente</button>
+        <noscript>Ative o JavaScript e recarregue a página para abrir a demonstração.</noscript>
+        <p class="notice">
+          Use apenas dados fictícios. Os pedidos e as sessões podem desaparecer quando o servidor
+          reiniciar.
+        </p>
+      </section>
+      <figure>
+        <figcaption>
+          Gravação do cenário original
+          <button type="button" id="motion" hidden>Ver gravação</button>
+        </figcaption>
+        <picture>
+          <source media="not all" srcset="/partida/operacao.gif" />
+          <img
+            src="/partida/operacao.png"
+            alt="Mapa da operação do Bora com entregadores simulados na região central de São Paulo."
+          />
+        </picture>
+      </figure>
+    </main>
+    <footer>
+      <span>Java · Spring Boot · PostGIS · GraphHopper · WebSocket · React</span>
+      <span>
+        <a href="https://openfreemap.org/">OpenFreeMap</a> ·
+        <a href="https://openmaptiles.org/">OpenMapTiles</a> ·
+        <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>
+      </span>
+    </footer>
+  </body>
+</html>

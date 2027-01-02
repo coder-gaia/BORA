@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: bora
+    runtime: docker
+    plan: free
+    region: virginia
+    dockerfilePath: ./infra/portfolio/Dockerfile
+    dockerContext: .
+    autoDeployTrigger: 'off'
+    healthCheckPath: /partida/health

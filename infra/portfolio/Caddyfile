@@ -1,0 +1,83 @@
+{
+	admin off
+	auto_https off
+	log default {
+		format filter {
+			wrap json
+			fields {
+				request>headers delete
+			}
+		}
+	}
+}
+
+http://:{$PORT:10000} {
+	root * /srv/bora
+	encode gzip
+	vars content_security_policy {file./etc/caddy/content-security-policy}
+	map {http.vars.content_security_policy} {security_policy} {
+		"" "default-src 'none'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'"
+		default {http.vars.content_security_policy}
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options nosniff
+		Referrer-Policy strict-origin-when-cross-origin
+		Content-Security-Policy "{security_policy}"
+	}
+
+	@internal path /api/v1/simulator /api/v1/simulator/* /api/v1/auth/simulator /api/v1/auth/simulator/*
+	@backend path /api /api/* /ws /ws/* /actuator/health /actuator/health/readiness /actuator/health/liveness
+	@private path /actuator /actuator/*
+	@ready file {
+		root /tmp
+		try_files /bora-ready
+	}
+	route {
+		respond @internal 404
+		# Durante a partida já é possível visitar a apresentação. Depois, exigir a API.
+		handle /partida/health {
+			header Cache-Control no-store
+			handle @ready {
+				rewrite * /actuator/health/readiness
+				reverse_proxy 127.0.0.1:8080
+			}
+			handle {
+				respond "Preparando" 200
+			}
+		}
+		handle /partida/status {
+			header Cache-Control no-store
+			respond @ready "OK" 200
+			respond "Preparando" 202
+		}
+		handle /partida/* {
+			header Cache-Control no-cache
+			file_server
+		}
+		handle @backend {
+			# O Render termina TLS e fornece o IP do visitante na entrada pública.
+			reverse_proxy 127.0.0.1:8080 {
+				header_up X-Forwarded-Proto https
+				header_up X-Forwarded-For {http.request.header.CF-Connecting-IP}
+				header_up -Forwarded
+			}
+		}
+		respond @private 404
+		handle /assets/* {
+			header Cache-Control "public, max-age=31536000, immutable"
+			file_server
+		}
+		handle @ready {
+			header Cache-Control no-cache
+			try_files {path} /index.html
+			file_server
+		}
+		handle {
+			header Cache-Control no-store
+			rewrite * /partida/loading.html
+			file_server
+		}
+	}
+}
