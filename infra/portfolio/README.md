@@ -30,6 +30,10 @@ a branch acima. Use Docker com a raiz do repositório como contexto, o arquivo
 desligado. Escolha apenas uma das formas de publicação. Consulte o
 [guia de publicação por branch](https://render.com/docs/deploy-to-render).
 
+Para publicar uma atualização, abra o serviço `bora` e selecione
+[Manual Deploy > Deploy latest commit](https://render.com/docs/deploys#manual-deploys).
+Confira se o novo deploy mostra o commit esperado da branch `bora-render`.
+
 ## Manter o endereço do portfólio
 
 O endereço do Render já funciona sem domínio próprio. Para usar `bora.alexandregaia.me`, valide
@@ -68,11 +72,12 @@ gravações recentes já confirmadas. Para dados duráveis ou testes de carga, u
 separado com persistência e capacidade adequadas.
 
 Para conferir a imagem localmente, execute na raiz em dois terminais. O primeiro mantém o
-contêiner aberto até Ctrl+C. A porta local serve para testes e o uso público requer HTTPS.
+contêiner aberto até Ctrl+C. A opção `--cap-drop=ALL` verifica se o Caddy consegue iniciar
+sem permissões especiais. A porta local serve para testes e o uso público requer HTTPS.
 
 ```sh
 docker build -f infra/portfolio/Dockerfile -t bora-portfolio:local .
-docker run --rm --cpus=0.1 --memory=488m --memory-swap=488m -p 127.0.0.1:19125:10000 bora-portfolio:local
+docker run --rm --cap-drop=ALL --cpus=0.1 --memory=488m --memory-swap=488m -p 127.0.0.1:19125:10000 bora-portfolio:local
 ```
 
 No segundo, aguarde a mensagem de demonstração pronta antes dos testes.
@@ -95,3 +100,8 @@ de transporte, um conflito de posição e uma resposta 503 por atraso na gravaç
 amostra de 153 segundos, os quatro entregadores estavam online e sem erros persistentes de
 contrato. São medições locais de curta duração. O tempo real de abertura no Render depende
 também da retomada do serviço e dos recursos disponíveis.
+
+Em um novo ensaio com os mesmos limites e `--cap-drop=ALL`, a imagem anterior falhou ao
+executar o Caddy. Após remover a permissão de portas privilegiadas do binário, a simulação
+ficou pronta em 95 segundos. As 17 verificações de segurança e as 30 requisições da sonda
+de sessão passaram.

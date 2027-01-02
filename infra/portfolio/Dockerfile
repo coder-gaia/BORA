@@ -20,6 +20,10 @@ COPY apps/web/ ./
 RUN npm run build
 
 FROM caddy:2.11.7-alpine@sha256:d8542f48d34a9cf4e4c11a478865229840e87e4c96ea3f439101f31a5d35f75f AS proxy
+# Copiar só os bytes evita herdar CAP_NET_BIND_SERVICE do binário oficial.
+# Na porta 10000 o Caddy pode iniciar sem privilégios extras no Render.
+RUN cat /usr/bin/caddy > /tmp/caddy && chmod 0755 /tmp/caddy
+
 FROM eclipse-temurin:25.0.4.1_1-jre-noble AS jre
 # Instalar o servidor e a extensão do mesmo catálogo PGDG para manter a ABI compatível.
 FROM postgres:18-trixie AS runtime
@@ -36,7 +40,6 @@ RUN initdb --auth-local=trust --auth-host=scram-sha-256 --locale=C.UTF-8 --encod
     && psql -v ON_ERROR_STOP=1 -d bora -c 'CREATE EXTENSION postgis' \
     && pg_ctl -m fast -w stop
 COPY --from=jre /opt/java/openjdk /opt/java/openjdk
-COPY --from=proxy /usr/bin/caddy /usr/bin/caddy
 WORKDIR /app
 COPY --from=java-build /graph /app/graph
 
@@ -62,7 +65,9 @@ COPY --from=java-build /workspace/apps/simulator/target/bora-simulator.jar /app/
 COPY --from=web-build /app/dist /srv/bora
 COPY infra/caddy/content-security-policy /etc/caddy/content-security-policy
 COPY docs/imagens/operacao.gif docs/imagens/operacao.png infra/portfolio/loading.* /srv/bora/partida/
+COPY --from=proxy /tmp/caddy /usr/bin/caddy
 COPY infra/portfolio/Caddyfile infra/portfolio/start.sh /app/
+RUN caddy validate --config /app/Caddyfile --adapter caddyfile
 EXPOSE 10000
 ENTRYPOINT ["/usr/bin/tini", "-g", "--", "bash", "/app/start.sh"]
 CMD []
