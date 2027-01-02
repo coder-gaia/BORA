@@ -2,17 +2,22 @@
 
 Despacho de entregas em tempo real em São Paulo, com Java, Spring Boot, React e PostGIS.
 Uma loja cria o pedido, o sistema busca um entregador pelo tempo de rota e a operação acompanha
-cada etapa até a entrega. A demonstração mantém 120 entregadores e 40 lojas fictícias em atividade.
+cada etapa até a entrega.
 
 **[Abrir demonstração](https://bora.alexandregaia.me/)** ·
 **[Como funciona](https://bora.alexandregaia.me/como-funciona)**
 
-Disponibilidade programada: continuamente até 25/10/2026, às 22h; a partir de 26/10,
-de segunda a sexta, das 10h às 22h, no horário de Brasília.
+Você pode testar o Bora **todos os dias**. Após 15 minutos sem tráfego, o
+[Render Free](https://render.com/docs/free) suspende o serviço. A próxima visita reativa
+a demonstração, que pode levar alguns minutos para abrir.
+
+O simulador inicia com **4 entregadores e 2 lojas**. Os dados são temporários. Quando o serviço
+é suspenso ou reiniciado, os pedidos, as sessões e os links de rastreio anteriores expiram.
 
 ![Visão geral da operação, com indicadores e entregadores no mapa de São Paulo](docs/imagens/operacao.png)
 
-[Ver a operação em movimento](docs/imagens/operacao.gif).
+A imagem e a [gravação da operação](docs/imagens/operacao.gif) mostram um cenário local com
+120 entregadores simulados.
 
 ## Explore a operação em cerca de 2 minutos
 
@@ -20,8 +25,9 @@ O roteiro usa pedidos do cenário simulado e permite conhecer o sistema sem cria
 
 1. Abra a [área da operação](https://bora.alexandregaia.me/operacao) e escolha **Operação** para
    entrar. Observe os indicadores e os entregadores no mapa.
-2. Escolha **Ver pedidos**. Em **Mostrar**, selecione **Cenário simulado**; em
-   **Status do pedido**, escolha **Entregue**.
+2. Escolha **Ver pedidos**. Em **Mostrar**, selecione **Cenário simulado**. Se a lista estiver
+   vazia, aguarde o primeiro pedido do simulador. Para ver uma entrega concluída, escolha
+   **Entregue** em **Status do pedido** quando houver histórico.
 3. Abra um pedido e confira seu prazo e a linha do tempo. Copie o código do pedido.
 4. Volte à lista, cole o código completo em **Código do pedido** e escolha **Buscar pedido**.
    A busca respeita os filtros e diferencia maiúsculas de minúsculas.
@@ -71,8 +77,13 @@ embutido calcula as rotas nas vias reais. Bloqueios e índices únicos protegem 
 
 A interface React 19 recebe snapshots por WebSocket e recupera o estado por HTTP após
 desconexão. O simulador é um processo Java separado, com threads virtuais e as mesmas ações
-HTTP usadas pelos participantes. Duas APIs compartilham o banco atrás do Caddy na implantação
-pública; a web é compilada em arquivos estáticos.
+HTTP usadas pelos participantes.
+
+Na [demonstração do Render](infra/portfolio/README.md), um único contêiner reúne Caddy, uma
+instância da API, o simulador, PostgreSQL e PostGIS. O Caddy serve a interface e encaminha as
+requisições HTTP e WebSocket à API. No [cenário com duas APIs](infra/compose/compose.prod.yml),
+as duas instâncias compartilham o banco. Índices únicos impedem que pedidos concorrentes
+reservem o mesmo entregador.
 
 O [guia de arquitetura](docs/arquitetura.md) apresenta os componentes e os fluxos. Os ADRs
 explicam as escolhas de [módulos](docs/decisoes/0003-monolito-modular.md),
@@ -87,12 +98,11 @@ explicam as escolhas de [módulos](docs/decisoes/0003-monolito-modular.md),
   compara até oito candidatos próximos. Veja [roteamento](docs/roteamento.md).
 - Os ensaios locais aquecidos com quatro CPUs lógicas aprovaram 150 e 500 entregadores, com
   p95 de GPS de 10 e 12 ms. O degrau a frio reprovou. Esses resultados não comprovam capacidade
-  equivalente na VM pública; o método e as tentativas ficam em [carga e concorrência](docs/carga.md).
-- A demo usa uma única VM Azure ARM64, com 2 vCPUs e 8 GiB. VM e banco são pontos únicos de
-  falha; a máquina usa créditos de CPU e a hospedagem depende de créditos estudantis temporários.
-  Custos, configuração e recuperação estão em [publicação](docs/deploy.md).
-- A substituição gradual das APIs e a troca atômica da CSP têm verificações próprias. Reloads
-  estruturais do Caddy podem encerrar conexões TCP; WebSockets precisam reconectar.
+  equivalente no Render. Veja o método e os resultados em [carga e concorrência](docs/carga.md).
+- O [guia do Render](infra/portfolio/README.md) explica os limites do plano gratuito e como
+  reproduzir a demonstração localmente.
+- O [guia da implantação anterior no Azure](docs/deploy.md) documenta a VM, a substituição
+  gradual das duas APIs e a troca atômica da CSP. A agenda dessa VM não se aplica ao Render.
 - As identidades são temporárias, com isolamento por contexto. A documentação de
   [segurança](docs/seguranca.md) registra proteções e limites; a de
   [qualidade web](docs/qualidade-web.md), testes de navegador, acessibilidade e desempenho.
